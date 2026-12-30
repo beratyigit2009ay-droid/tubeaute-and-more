@@ -64,6 +64,9 @@ h2 { font-size: clamp(2.5rem, 5.4vw, 4.75rem); }
 .kopf.ist-weg { transform: translateY(-101%); }
 .kopf:focus-within { transform: none; }
 .marke, .fuss__marke { font-family: var(--titel); font-size: 1.55rem; line-height: 1; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.fuss__logo { width: min(100%, 19rem); height: auto; }
+.fuss__logo text { font: 400 58px var(--titel); text-anchor: middle; fill: #e6c78f; }
+.fuss__logo .klein { font-size: 27px; fill: #d8c7ae; }
 .marke span, .fuss__marke span { color: var(--gold-hell); }
 .nav { display: flex; align-items: center; gap: clamp(1.1rem, 2.4vw, 2.4rem); font-size: 1rem; }
 .nav a { white-space: nowrap; text-decoration: none; padding-block: .6rem; transition: color .3s; }
@@ -214,6 +217,38 @@ div:has(> dd > .merk[aria-pressed="true"]) > dt { font-weight: 600; }
 .schule__herz { position: relative; z-index: 2; aspect-ratio: 1 / 1.02; display: grid; place-items: center; }
 .schule__herz p { width: 44%; padding-bottom: 9%; text-align: center; }
 .schule__herz span { display: block; margin-top: .4rem; font: 400 clamp(1.35rem, 2.5vw, 2.2rem)/1 var(--titel); text-transform: uppercase; letter-spacing: .04em; color: var(--gold-hell); }
+
+.schule__preise { position: relative; z-index: 2; margin-top: clamp(3rem, 6vw, 5rem); }
+.schule__preise h3 { font-size: clamp(1.9rem, 3vw, 2.7rem); color: var(--gold-hell); }
+.schule__preise p { margin-top: .9rem; color: #dcd1c3; }
+.schule__preise dl { columns: 2; column-gap: clamp(2rem, 5vw, 5rem); margin-top: 1.8rem; border-top: 1px solid #5a4527; }
+.schule__preise dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 1.4rem; padding: .95rem 0; border-bottom: 1px solid #3d3126; line-height: 1.35; break-inside: avoid; }
+.schule__preise dt span { display: block; font-size: .9375rem; color: #b9ab9a; }
+.schule__preise dd { flex: none; font-weight: 600; color: var(--gold-hell); }
+
+/* Vor und nach dem Laser */
+.pflege { position: relative; z-index: 2; background: var(--creme-2); padding-block: clamp(4rem, 9vw, 8rem); }
+.pflege__sub { max-width: 34rem; margin-top: 1.2rem; font-size: 1.125rem; }
+.pflege__in { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); margin-top: clamp(2.2rem, 4vw, 3.4rem); }
+.pflege h3 { font-size: clamp(1.9rem, 3vw, 2.7rem); padding-bottom: 1rem; border-bottom: 1px solid var(--gold); }
+.pflege dl div { padding: 1rem 0; border-bottom: 1px solid #dfcba6; }
+.pflege dt { font-weight: 600; color: var(--gold-text); }
+.pflege dd { margin-top: .2rem; }
+.pflege__arzt { max-width: 44rem; margin-top: 2.4rem; font-weight: 500; }
+
+/* Vorher und nachher */
+.vergleich { position: relative; z-index: 2; background: var(--creme); padding-block: clamp(4rem, 9vw, 8rem); }
+.vergleich__in { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.4rem, 3vw, 2.6rem); margin-top: clamp(2rem, 4vw, 3rem); }
+.vergleich figure { margin: 0; }
+.vergleich img { width: 100%; }
+.vergleich figcaption { display: grid; grid-template-columns: 1fr 1fr; padding-top: .7rem; border-top: 1px solid var(--gold); margin-top: .7rem; color: var(--tinte-2); }
+
+/* Tuba */
+.tuba { position: relative; z-index: 2; background: var(--creme); padding-block: clamp(4rem, 9vw, 8rem); }
+.tuba__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.4rem clamp(2rem, 6vw, 6rem); align-items: center; }
+.tuba img { width: 100%; }
+.tuba p { max-width: 33rem; margin-top: 1.4rem; font-size: 1.125rem; }
+.tuba .faden { display: inline-block; margin-top: 1.8rem; }
 
 /* Kids Spa */
 .kids { position: relative; z-index: 2; background: var(--rose); padding-block: clamp(4rem, 8vw, 7rem); }
@@ -416,7 +451,9 @@ address a { padding-block: .3rem; margin-block: -.3rem; }
   .karte__los { max-width: none; }
   .karte__quelle { left: var(--rand); right: auto; }
 
-  .schule__in, .termin__in { grid-template-columns: 1fr; }
+  .schule__in, .termin__in, .pflege__in, .tuba__in { grid-template-columns: 1fr; }
+  .vergleich__in { grid-template-columns: 1fr; }
+  .schule__preise dl { columns: 1; }
   .schule__herz { width: 100%; }
   .schule__herz p { width: 50%; }
   .kids__in { grid-template-columns: 1fr; }
