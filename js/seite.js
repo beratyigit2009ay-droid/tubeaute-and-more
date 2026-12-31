@@ -21,6 +21,9 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('ist-auf')) { klappe(false); menue.focus(); } });
   matchMedia('(min-width: 1000px)').addEventListener('change', () => klappe(false));
 
+  /* Handy: Seite nicht aus Versehen vergrößern (iPhone) */
+  addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+
   /* Preisreiter */
   const reiter = $$('[role="tab"]'), tafeln = $$('[role="tabpanel"]');
   const zeige = (id, fokus) => {

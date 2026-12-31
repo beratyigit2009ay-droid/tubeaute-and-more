@@ -357,11 +357,27 @@
   /* ---------- Ablauf ---------- */
   const foto = document.querySelector('[data-anker="foto"]'), buehne = document.querySelector('[data-anker="buehne"]'), herz = document.querySelector('[data-anker="herz"]'), uhren = [...document.querySelectorAll('[data-anker="uhr"]')], uhr = () => uhren.find(u => u.offsetWidth); // am Handy steht die Uhr im Formular, sonst daneben
   const hellZone = document.querySelector('[data-hell]'), kapitel = [...document.querySelectorAll('[data-kapitel]')];
-  let B = 1, H = 1, dpr = 1, grenze = Math.min(devicePixelRatio || 1, 2), schmal = innerWidth < 800, p = 0, start = null, letzte = 0, laeuft = false, wachs = ruhig.matches ? 1 : 0, zx = 0, zy = 0, mx = 0, my = 0, beinStand = -1, traege = 0, bilder = 0;
+  let B = 1, H = 1, dpr = 1, grenze = Math.min(devicePixelRatio || 1, 2), schmal = innerWidth < 800, p = 0, start = null, letzte = 0, laeuft = false, wachs = ruhig.matches ? 1 : 0, zx = 0, zy = 0, mx = 0, my = 0, beinStand = -1, traege = 0, bilder = 0, bereit = false, dran = 0, cy = 0;
+
+  /* Handy: Jede Figur steht fest über ihrem Text und scrollt mit der Seite. Nichts verwandelt sich über dem Text, die nächste Figur zeichnet sich neu, sobald die alte aus dem Bild ist. */
+  const anfang = foto.closest('section'), rahmen = kapitel.map(k => { const d = document.createElement('div'); d.className = 'kapitel__bild'; d.setAttribute('aria-hidden', 'true'); k.prepend(d); return d; });
+  const teil = i => { // wie viel von Figur i zu sehen ist, 0 bis 1
+    if (i === 0) return klemm((anfang.getBoundingClientRect().bottom / innerHeight - .45) / .55);
+    const el = i === 6 ? herz : i === 7 ? uhr() : rahmen[i - 1], r = el && el.getBoundingClientRect(); return r && r.height ? klemm((Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height) : 0;
+  };
+  function waehle() {
+    if (teil(dran) < .2) { let neu = dran, viel = teil(dran); for (let i = 0; i < 8; i++) { const t = teil(i); if (t > viel) { viel = t; neu = i; } } if (neu !== dran) { dran = neu; wachs = ruhig.matches ? 1 : 0; } }
+    kapitel.forEach((k, i) => k.classList.toggle('ist-dran', i + 1 === dran));
+    if (!teil(dran)) return false;
+    const r = platz(dran).getBoundingClientRect(), y = dran ? Math.round(r.top + r.height / 2 + scrollY - H / 2) : 0; if (Math.abs(y - (parseFloat(cv.style.top) || 0)) > 1) cv.style.top = y + 'px';
+    return true;
+  }
+  const platz = i => i === 0 ? foto : i === 6 ? herz : i === 7 ? uhr() || herz : schmal ? rahmen[i - 1] : buehne;
 
   function groesse() {
-    B = cv.clientWidth; H = cv.clientHeight; dpr = grenze; cv.width = Math.round(B * dpr); cv.height = Math.round(H * dpr); gl.viewport(0, 0, cv.width, cv.height);
-    const s = innerWidth < 800; if (s !== schmal) { schmal = s; gl.activeTexture(gl.TEXTURE0); gl.deleteTexture(FORM[0].t); FORM[0].t = textur(formBand(s)); }
+    const b = cv.clientWidth, h = cv.clientHeight; // nur bei echter Änderung, sonst flackert es, wenn am Handy die Adressleiste ein- und ausfährt
+    if (b !== B || h !== H || dpr !== grenze || !bereit) { bereit = true; B = b; H = h; dpr = grenze; cv.width = Math.round(B * dpr); cv.height = Math.round(H * dpr); gl.viewport(0, 0, cv.width, cv.height); }
+    const s = innerWidth < 800; if (s !== schmal) { schmal = s; cv.style.top = ''; wachs = 1; gl.activeTexture(gl.TEXTURE0); gl.deleteTexture(FORM[0].t); FORM[0].t = textur(formBand(s)); }
     wach();
   }
   function ziel() {
@@ -372,12 +388,12 @@
     for (let i = 0; i < m.length - 1; i++) if (m[i] <= 0 && m[i + 1] > 0) return i + 1 + weich(.28, .82, -m[i] / (m[i + 1] - m[i]));
     return kapitel.length;
   }
-  const kapitelStand = i => { const r = kapitel[i].getBoundingClientRect(); return klemm((innerHeight * .62 - r.top) / (r.height * .98)); };
+  const kapitelStand = i => { if (schmal) { const r = rahmen[i].getBoundingClientRect(); return klemm(.65 + (.32 - (r.top + r.height / 2) / innerHeight)); } const r = kapitel[i].getBoundingClientRect(); return klemm((innerHeight * .62 - r.top) / (r.height * .98)); };
   function anker(i) {
-    const r = (i === 0 ? foto : i === 6 ? herz : i === 7 ? uhr() || herz : buehne).getBoundingClientRect(), e = H / 2;
+    const r = platz(i).getBoundingClientRect(), e = H / 2, oben = r.top - cy;
     const s = i === 0 ? r.height / H : Math.min(r.height / (2.35 * e), r.width / (2.25 * e)) * (i === 6 && schmal ? .98 : FORM[i].mass);
     const gross = i === 3 ? (schmal ? 1.36 : 1.14) : 1; // Bein größer: Fuß bleibt stehen, Oberschenkel läuft oben aus dem Bild
-    return [(r.left + r.width / 2 - B / 2) / e, (H / 2 - (r.top + r.height / 2)) / e + 1.22 * s * (gross - 1), s * gross];
+    return [(r.left + r.width / 2 - B / 2) / e, (H / 2 - (oben + r.height / 2)) / e + 1.22 * s * (gross - 1), s * gross];
   }
   const sicht = el => { const r = el && el.getBoundingClientRect(); return r && r.bottom > -80 && r.top < innerHeight + 80; };
 
@@ -395,12 +411,12 @@
 
   function bild(jetzt) {
     laeuft = false; if (document.hidden) return;
-    if (!(sicht(foto) || sicht(buehne) || sicht(herz) || sicht(uhr()))) { if (cv.style.visibility !== 'hidden') cv.style.visibility = 'hidden'; return; }
+    if (schmal ? !waehle() : !(sicht(foto) || sicht(buehne) || sicht(herz) || sicht(uhr()))) { if (cv.style.visibility !== 'hidden') cv.style.visibility = 'hidden'; return; }
     cv.style.visibility = '';
     const s = jetzt / 1000, dt = Math.min(.05, s - letzte || .016); letzte = s; if (start === null) start = s;
-    const still = ruhig.matches, z = ziel();
-    p = still || Math.abs(z - p) > 2.2 || start === s ? z : p + (z - p) * (1 - Math.exp(-dt * 7));
-    if (!still) wachs = Math.min(1, wachs + dt / 2.6);
+    const still = ruhig.matches, z = schmal ? dran : ziel(); cy = schmal ? cv.getBoundingClientRect().top : 0;
+    p = still || schmal || Math.abs(z - p) > 2.2 || start === s ? z : p + (z - p) * (1 - Math.exp(-dt * 7));
+    if (!still) wachs = Math.min(1, wachs + dt / (schmal && dran ? 1.5 : 2.6));
     mx += (zx - mx) * (1 - Math.exp(-dt * 3)); my += (zy - my) * (1 - Math.exp(-dt * 3));
     let a = Math.floor(klemm(p, 0, 7)), b = Math.min(7, a + 1), m = p - a; if (m > .999) { a = b; b = Math.min(7, a + 1); m = 0; } if (m < .001) m = 0;
     const zeit = still ? 2 : s - start;
@@ -416,7 +432,7 @@
     gl.uniform1f(U.uWachs, 1 - Math.pow(1 - wachs, 2.4));
     gl.uniform3fv(U.uSA, anker(a)); gl.uniform3fv(U.uSB, anker(b2)); gl.uniform2fv(U.uWA, still ? [0, 0] : A.wind); gl.uniform2fv(U.uWB, still ? [0, 0] : C.wind);
     gl.uniformMatrix3fv(U.uRA, false, matrix(dr(A))); gl.uniformMatrix3fv(U.uRB, false, matrix(dr(C))); gl.uniform2f(U.uHero, a === 0 ? 1 : 0, b2 === 0 ? 1 : 0); gl.uniform2i(U.uF, a, b2);
-    const h = hellZone.getBoundingClientRect(), f = foto.getBoundingClientRect(), y = v => (H - v) * dpr;
+    const h = hellZone.getBoundingClientRect(), f = foto.getBoundingClientRect(), y = v => (H - v + cy) * dpr;
     gl.uniform2f(U.uHell, y(h.bottom), y(h.top)); gl.uniform4f(U.uBild, f.left * dpr, y(f.bottom), f.width * dpr, f.height * dpr);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, S * 2, N);
     // langsame Geräte: Auflösung senken statt ruckeln
