@@ -96,6 +96,7 @@ h1 .z + .z > span { animation-delay: .3s; }
 .reise__platz { position: absolute; left: 43%; right: 2%; top: 7%; bottom: 4%; }
 .reise__kapitel { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; padding-inline: var(--rand); max-width: 86rem; margin-inline: auto; }
 .kapitel { min-height: 125vh; display: flex; align-items: center; }
+.kapitel__bild { display: none; }
 .kapitel__in { width: min(27.5rem, 42%); }
 .kapitel h2 { font-size: clamp(2.3rem, 4.1vw, 3.9rem); }
 .kapitel h2 span, .preise h2 span { color: var(--gold); }
@@ -410,9 +411,15 @@ address a { padding-block: .3rem; margin-block: -.3rem; }
   .start__los .knopf { flex: 1 1 100%; }
   .start__fakten { gap: .1rem 1.4rem; padding-bottom: 1.5rem; }
 
-  .reise__platz { left: 4%; right: 4%; top: 4.2rem; bottom: 50%; }
-  .kapitel { min-height: 118svh; align-items: flex-end; padding-bottom: 5svh; }
-  .kapitel:first-child { padding-top: 60svh; }
+  /* Figur steht fest über ihrem Text. Nur das Kapitel mit der aktuellen Figur ist durchsichtig, so liegt nie etwas über fremdem Text */
+  html { touch-action: pan-x pan-y; }
+  #straehnen { position: absolute; }
+  .reise__buehne { display: none; }
+  .reise__kapitel { margin-top: 0; }
+  .kapitel { display: block; min-height: 0; margin-inline: calc(var(--rand) * -1); padding: 2.4rem var(--rand) 2.8rem; background: var(--creme); }
+  .kapitel + .kapitel { border-top: 1px solid var(--linie); }
+  .kapitel.ist-dran { background: none; }
+  .hat3d .kapitel__bild { display: block; height: 44svh; min-height: 17rem; max-height: 26rem; margin-bottom: 1.5rem; }
   .kapitel__in { width: 100%; }
   .kapitel h2 { font-size: clamp(2rem, 9vw, 2.9rem); }
   .kapitel p { margin-top: .7rem; line-height: 1.5; }
@@ -451,6 +458,15 @@ address a { padding-block: .3rem; margin-block: -.3rem; }
   .karte__los { max-width: none; }
   .karte__quelle { left: var(--rand); right: auto; }
 
+  /* Links groß genug für den Daumen */
+  .faden { padding-block: .6rem; background-position: 0 calc(100% - .55rem); }
+  .faden:hover { animation: none; }
+  .marke { padding-block: .75rem; margin-block: -.75rem; }
+  .start__fakten { gap: 0; }
+  address { align-items: baseline; row-gap: 0; }
+  address span { flex-basis: 100%; }
+  .start__fakten a, address a, .fuss nav a, .suche__tipps button { padding-block: .6rem; margin-block: 0; }
+
   .schule__in, .termin__in, .pflege__in, .tuba__in { grid-template-columns: 1fr; }
   .vergleich__in { grid-template-columns: 1fr; }
   .schule__preise dl { columns: 1; }
@@ -471,4 +487,5 @@ html:not(.hat3d) .kapitel:first-child { padding-top: 5rem; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
+@supports not (overflow: clip) { body { overflow-x: hidden; } .start, .schule, .termin, .karte { overflow: hidden; } }
 @media print { #straehnen, .kopf, .reise__buehne, .formular { display: none; } }
